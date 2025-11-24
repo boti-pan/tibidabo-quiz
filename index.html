@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <title>Roxforti Kuponpróba – Tibidabó</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Harry Potter hangulatú betűk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Crimson+Text:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Crimson Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", serif;
+      background:
+        radial-gradient(circle at 10% 20%, #2f3b57 0, transparent 55%),
+        radial-gradient(circle at 80% 70%, #1a2034 0, transparent 55%),
+        radial-gradient(circle at top, #02030a 0%, #020109 55%, #000000 100%);
+      color: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .page-wrapper {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .card {
+      background: radial-gradient(circle at top, #3b2b17 0%, #2a1c0e 35%, #211509 100%);
+      border-radius: 18px;
+      padding: 24px 18px 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* pergamen textúra + „marauder” hangulat */
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255, 248, 220, 0.12) 0, transparent 55%),
+        radial-gradient(circle at 80% 70%, rgba(255, 228, 181, 0.08) 0, transparent 55%),
+        radial-gradient(circle at 30% 90%, rgba(0, 0, 0, 0.35) 0, transparent 70%);
+      opacity: 0.75;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    header {
+      position: relative;
+      margin-bottom: 20px;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 215, 0, 0.7);
+      background: linear-gradient(120deg, rgba(0, 0, 0, 0.6), rgba(80, 53, 10, 0.85));
+      color: #ffeaa7;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .badge span {
+      font-size: 1rem;
+    }
+
+    header h1 {
+      font-family: "Cinzel Decorative", "Georgia", "Times New Roman", serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+      margin-bottom: 6px;
+      text-shadow: 0 0 18px rgba(0, 0, 0, 0.85), 0 0 14px rgba(255, 215, 0, 0.7);
+      color: #fce8b2;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: #f9f0d2;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    main {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.6fr);
+      gap: 24px;
+      margin-top: 10px;
+      z-index: 1;
+    }
+
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-section h2 {
+      font-family: "Cinzel Decorative", serif;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #f6e1a6;
+    }
+
+    .quiz-section p {
+      font-size: 0.9rem;
+      color: #f3e6c1;
+      margin-bottom: 16px;
+    }
+
+    .question {
+      margin-bottom: 16px;
+      padding: 12px 12px 10px;
+      border-radius: 10px;
+      background: rgba(13, 8, 2, 0.88);
+      border: 1px solid rgba(250, 228, 170, 0.22);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .question-title {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #f9ebc5;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.18s ease, transform 0.08s ease, box-shadow 0.18s ease;
+    }
+
+    .options input[type="radio"] {
+      accent-color: #f1c40f;
+      transform: scale(1.1);
+    }
+
+    .options label:hover {
+      background: rgba(243, 216, 127, 0.09);
+      transform: translateY(-1px);
+      box-shadow: 0 0 10px rgba(243, 216, 127, 0.4);
+    }
+
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f1c40f, #c27d0e);
+      color: #201302;
+      box-shadow: 0 0 14px rgba(241, 196, 15, 0.9);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+
+    button span {
+      font-size: 1.1rem;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 0 18px rgba(241, 196, 15, 1);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 0 8px rgba(241, 196, 15, 0.7);
+    }
+
+    .status {
+      font-size: 0.85rem;
+      min-height: 1.1em;
+    }
+
+    .status--error {
+      color: #ffb3b3;
+    }
+
+    .status--success {
+      color: #b8ffda;
+    }
+
+    .side-panel {
+      padding: 14px 14px 10px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top, #111623 0%, #05070f 50%, #020308 100%);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9);
+    }
+
+    .side-panel::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.16) 0, transparent 55%),
+        radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.09) 0, transparent 55%);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .side-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .wand-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .wand-text {
+      font-size: 0.9rem;
+      color: #ffeaa7;
+    }
+
+    .sparkles {
+      font-size: 1.6rem;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #dfe6e9;
+      margin-bottom: 14px;
+      opacity: 0.95;
+    }
+
+    .coupon-box {
+      margin-top: 8px;
+      padding: 12px 10px 10px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top, #221603 0%, #120a01 55%);
+      border: 1px dashed rgba(241, 196, 15, 0.9);
+      display: none;
+    }
+
+    .coupon-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #f1c40f;
+      margin-bottom: 6px;
+    }
+
+    .coupon-code {
+      font-family: "Cinzel Decorative", "Fira Code", "Consolas", monospace;
+      font-size: 1.2rem;
+      letter-spacing: 0.24em;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: linear-gradient(120deg, #1a1201, #3a2904);
+      display: inline-block;
+      color: #ffeaa7;
+      word-break: break-all;
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .coupon-note {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #f3e6c1;
+    }
+
+    .house-tags {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .house-tag {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(0, 0, 0, 0.55);
+      opacity: 0.9;
+    }
+
+    footer {
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: #f0e0b3;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="card">
+      <header>
+        <div class="badge">
+          <span>🪄</span>
+          Roxforti kuponpróba – Tibidabó
+        </div>
+        <h1>Varázslatos Tibidabó Teszt</h1>
+        <p>
+          Tedd próbára a Roxforttal kapcsolatos tudásod! Ha minden kérdésre helyesen válaszolsz,
+          a végén megkapod a <strong>Tibidabó pékség</strong> titkos 5%-os kuponkódját.
+        </p>
+      </header>
+
+      <main>
+        <!-- BAL OLDAL: Kvíz -->
+        <section class="quiz-section">
+          <h2>Roxforti kvíz</h2>
+          <p>
+            Válaszd ki minden kérdésnél a helyes választ, majd kattints a gombra.
+            Ha a Mágiaügyi Minisztérium szerint is elég ügyes vagy, megjelenik a kupon.
+          </p>
+
+          <!-- IDE GENERÁLÓDIK A KVÍZ JAVASCRIPTBŐL -->
+          <div id="quizContainer"></div>
+
+          <div class="actions">
+            <button id="revealButton">
+              <span>✨</span>
+              Mutasd a kuponkódot!
+            </button>
+            <div id="status" class="status"></div>
+          </div>
+        </section>
+
+        <!-- JOBB OLDAL: Kupon és hangulat -->
+        <aside class="side-panel">
+          <div class="side-inner">
+            <div class="wand-line">
+              <div class="wand-text">
+                Emeld a pálcád, válaszolj helyesen,<br />
+                és a Tibidabó jutalom nem marad el.
+              </div>
+              <div class="sparkles">🔮</div>
+            </div>
+
+            <p class="hint">
+              Csak a valódi Roxfort-rajongók juthatnak el a kuponig.
+              Ha valami nem sikerül elsőre, próbáld újra – még Dumbledore sem tudott mindent azonnal.
+            </p>
+
+            <div id="couponBox" class="coupon-box">
+              <div class="coupon-label">Tibidabó – 5% kedvezmény</div>
+              <div class="coupon-code" id="couponCode">
+                <!-- IDE ÍRD A SAJÁT KUPONKÓDODAT -->
+                WELCOME5
+              </div>
+              <div class="coupon-note">
+                Használd a kuponkódot a Tibidabó pékségnél, és ne áruld el a mugliknak, hogyan szerezted. ✨
+              </div>
+            </div>
+
+            <div class="house-tags">
+              <span class="house-tag">🦁 Griffendél bátorság</span>
+              <span class="house-tag">🐍 Mardekár rafinéria</span>
+              <span class="house-tag">🦅 Hollóhát bölcsesség</span>
+              <span class="house-tag">🦡 Hugrabug hűség</span>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer>
+        Rajongói jellegű oldal – nem áll kapcsolatban a hivatalos jogtulajdonosokkal vagy a Tibidabóval.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    /************************************************************
+     * ITT TUDOD EGYSZERŰEN ÁTÍRNI A KÉRDÉSEKET ÉS VÁLASZOKAT  *
+     ************************************************************/
+
+    // Minden kérdés egy objektum: { id, question, options, correct }
+    // - id: belső azonosító (egyedi string)
+    // - question: a kérdés szövege
+    // - options: válaszlehetőségek tömbje: { value, label }
+    // - correct: annak a value-nek az értéke, ami a helyes válasz
+
+    const quizData = [
+      {
+        id: "q1",
+        question: "Ki mutatkozik be az első részben?",
+        options: [
+          { value: "potter", label: "Harry Potter" },
+          { value: "draco", label: "Draco Malfoy" },
+          { value: "robi", label: "Robi" },
+          { value: "Gergő", label: "Kovács Gergő kutyapárt elnök" }
+        ],
+        correct: "robi"
+      },
+      {
+        id: "q2",
+        question: "mi a seprűsport neve a varázsvilágban?",
+        options: [
+          { value: "quidditch", label: "Kviddics" },
+          { value: "hoki", label: "Zsebhoki" },
+          { value: "dragon", label: "Sárkányhajsza" },
+          { value: "muggle", label: "Mugli-foci" }
+        ],
+        correct: "quidditch"
+      },
+      {
+        id: "q3",
+        question: "Sikerülni fog Pannának a teszt?",
+        options: [
+          { value: "labubu", label: "Labubu" },
+          { value: "persze", label: "Persze, csukott szemmel" },
+          { value: "nem", label: "Nemtudjuk, de bízunk benne" },
+          { value: "segít", label: "Telefonos segítséget kér" }
+        ],
+        correct: "persze"
+      },
+      {
+        id: "q4",
+        question: "melyik bűbáj véd a dementorok ellen?",
+        options: [
+          { value: "nem", label: "Egyik sem" },
+          { value: "tudom", label: "Mugli vagyok, nem tudom" },
+          { value: "patronus", label: "Patrona bűbáj (Patronus)" },
+          { value: "csoki", label: "Csoki és Giorgio" }
+        ],
+        correct: "patronus"
+      }
+    ];
+
+    // **************** NE NYÚLJ HOZZÁ, HA NEM MUSZÁJ – LOGIKA **************** //
+
+    const quizContainer = document.getElementById("quizContainer");
+    const revealButton = document.getElementById("revealButton");
+    const statusEl = document.getElementById("status");
+    const couponBox = document.getElementById("couponBox");
+
+    // Kvíz HTML generálása a quizData alapján
+    function renderQuiz() {
+      quizContainer.innerHTML = "";
+      quizData.forEach((q, index) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "question";
+        wrapper.dataset.questionId = q.id;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = (index + 1) + ". " + q.question;
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        q.options.forEach((opt) => {
+          const label = document.createElement("label");
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = q.id;
+          input.value = opt.value;
+
+          const spanText = document.createTextNode(opt.label);
+
+          label.appendChild(input);
+          label.appendChild(spanText);
+          optionsDiv.appendChild(label);
+        });
+
+        wrapper.appendChild(title);
+        wrapper.appendChild(optionsDiv);
+        quizContainer.appendChild(wrapper);
+      });
+    }
+
+    renderQuiz();
+
+    revealButton.addEventListener("click", () => {
+      let allAnswered = true;
+      let allCorrect = true;
+
+      quizData.forEach((q) => {
+        const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+        if (!selected) {
+          allAnswered = false;
+          allCorrect = false;
+          return;
+        }
+        if (selected.value !== q.correct) {
+          allCorrect = false;
+        }
+      });
+
+      if (!allAnswered) {
+        statusEl.textContent = "Először válaszolj minden kérdésre!";
+        statusEl.className = "status status--error";
+        couponBox.style.display = "none";
+        return;
+      }
+
+      if (!allCorrect) {
+        statusEl.textContent = "A varázslat még nem tökéletes… valami nem stimmel a válaszokkal.";
+        statusEl.className = "status status--error";
+        couponBox.style.display = "none";
+      } else {
+        statusEl.textContent = "Gratulálok! Méltó vagy a Tibidabó kuponra. 🪄";
+        statusEl.className = "status status--success";
+        couponBox.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
